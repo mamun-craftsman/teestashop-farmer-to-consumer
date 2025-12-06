@@ -20,7 +20,7 @@ class OrderController extends Controller
 
         $query = Order::with('user:id,username');
 
-        if ($role === 'store_manager') {
+        if ($role == 'store_manager') {
             $storeManagerId = $user->storeManager->id;
 
             $query->where(function ($q) use ($storeManagerId) {
@@ -85,7 +85,7 @@ class OrderController extends Controller
         $order = Order::findOrFail($id);
         $user  = Auth::user();
 
-        if ($user->role === 'store_manager') {
+        if ($user->role == 'store_manager') {
             // ensure they own at least one item
             $owns = collect($order->products)
                 ->pluck('product.store_manager_id')
@@ -108,7 +108,7 @@ class OrderController extends Controller
         $order = Order::findOrFail($id);
         $user  = Auth::user();
 
-        if ($user->role === 'store_manager') {
+        if ($user->role == 'store_manager') {
             $owns = collect($order->products)
                 ->pluck('product.store_manager_id')
                 ->contains($user->id);

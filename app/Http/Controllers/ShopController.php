@@ -25,20 +25,27 @@ class ShopController extends Controller
         ])
             ->where('status', 'published');
 
-        // search‐by‐tags filter
-        if ($request->filled('search')) {
-            $search = Str::lower($request->search);
-            // match anywhere in the CSV tags column, case‐insensitive
-            $query->whereRaw("LOWER(tags) LIKE ?", ["%{$search}%"]);
-        }
+            if ($request->filled('search')) {
+                $search = strtolower($request->search);
+                
+                $query->where(function ($q) use ($search) {
+                    $q->whereRaw("LOWER(tags) LIKE ?", ["%{$search}%"]);
+            
+                    $q->orWhereRaw("SOUNDEX(tags) = SOUNDEX(?)", [$search]);
+            
+                    foreach (explode(' ', $search) as $part) {
+                        $q->orWhereRaw("LOWER(tags) LIKE ?", ["%{$part}%"]);
+                    }
+                });
+            }
 
         // only‐local filter
         if ($request->only_local == 1 && $user) {
-            if ($role === 'consumer') {
+            if ($role == 'consumer') {
                 $profile = $user->consumer;
-            } elseif ($role === 'small_business') {
+            } elseif ($role == 'small_business') {
                 $profile = $user->smallBusiness;
-            } elseif ($role === 'medium_business') {
+            } elseif ($role == 'medium_business') {
                 $profile = $user->mediumBusiness;
             } else {
                 $profile = null;
@@ -62,9 +69,9 @@ class ShopController extends Controller
         }
 
         // sorting
-        if ($request->sort_by === 'low-high') {
+        if ($request->sort_by == 'low-high') {
             $query->orderBy('mrp_price', 'asc');
-        } elseif ($request->sort_by === 'high-low') {
+        } elseif ($request->sort_by == 'high-low') {
             $query->orderBy('mrp_price', 'desc');
         } else {
             $query->latest('id');
@@ -77,10 +84,10 @@ class ShopController extends Controller
         return response()->json([
             'products' => [
                 'data' => $products->map(function ($product) use ($role) {
-                    if ($role === 'small_business') {
+                    if ($role == 'small_business') {
                         $price    = $product->sbusiness_price;
                         $unitName = optional($product->sbusinessUnit)->name ?: 'Unit';
-                    } elseif ($role === 'medium_business') {
+                    } elseif ($role == 'medium_business') {
                         $price    = $product->mbusiness_price;
                         $unitName = optional($product->mbusinessUnit)->name ?: 'Unit';
                     } else {
@@ -299,9 +306,9 @@ class ShopController extends Controller
         }
 
         // Sorting
-        if ($request->sort_by === 'low-high') {
+        if ($request->sort_by == 'low-high') {
             $query->orderBy('mrp_price', 'asc');
-        } elseif ($request->sort_by === 'high-low') {
+        } elseif ($request->sort_by == 'high-low') {
             $query->orderBy('mrp_price', 'desc');
         } else {
             $query->latest('id');
@@ -314,10 +321,10 @@ class ShopController extends Controller
         return response()->json([
             'products' => [
                 'data' => $products->map(function ($product) use ($role) {
-                    if ($role === 'small_business') {
+                    if ($role == 'small_business') {
                         $price    = $product->sbusiness_price;
                         $unitName = optional($product->sbusinessUnit)->name ?: 'Unit';
-                    } elseif ($role === 'medium_business') {
+                    } elseif ($role == 'medium_business') {
                         $price    = $product->mbusiness_price;
                         $unitName = optional($product->mbusinessUnit)->name ?: 'Unit';
                     } else {

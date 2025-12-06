@@ -10,7 +10,7 @@
                 <option value="all">All</option>
                 <option value="waiting_for_collection">Waiting</option>
                 <option value="collected_by_agent">Collected</option>
-				<option value="no_demand">Can't take now</option>
+                <option value="no_demand">Can't take now</option>
             </select>
 
             <input type="text" x-model="searchTerm" @input.debounce.500="fetchProducts()"
@@ -27,12 +27,17 @@
         <!-- Product List -->
         <div x-show="!loading && products.length > 0" class="space-y-1 md:space-y-2">
             <template x-for="product in products" :key="product.id">
-                <div :class="[
-					'p-1 sm:p-2 md:p-4 shadow flex justify-between items-start',
-					product.stage == 'no_demand' ? 'bg-red-400' : 'bg-white'
-				]">
+                <div
+                    :class="[
+                        'p-1 sm:p-2 md:p-4 shadow flex justify-between items-start',
+                        product.stage == 'no_demand' ? 'bg-red-200' :
+                        product.stage == 'collected_by_agent' ? 'bg-green-100' :
+                        product.stage == 'waiting_for_collection' ? 'bg-yellow-100' :
+                        'bg-white'
+                    ]">
                     <div class="flex gap-1 md:gap-4 items-start">
-                        <img :src="product.thumbnail_image" alt="Product" class="w-20 h-20 object-cover rounded border">
+                        <img :src="product.thumbnail_image" alt="Product" class="w-20 object-cover rounded border"
+                            style="aspect-ratio:2/3">
                         <div>
                             <div class="font-semibold text-sm sm:text-base" x-text="product.subcategory_name"></div>
                             <div class="text-xs sm:text-sm text-gray-600">📦 Stage: <span x-text="product.stage"></span>
@@ -57,11 +62,11 @@
                 </div>
             </template>
 
-            <!-- Pagination -->
             <div class="mt-4" x-show="paginationLinks">
                 <div x-html="paginationLinks"></div>
             </div>
         </div>
+
     </div>
 
     <script>
@@ -80,7 +85,7 @@
                 fetchProducts(url = null) {
                     this.loading = true;
                     let fetchUrl = url ||
-                    `/farmer/products/${farmerId}?stage=${this.stageFilter}&search=${this.searchTerm}`;
+                        `/farmer/products/${farmerId}?stage=${this.stageFilter}&search=${this.searchTerm}`;
                     fetch(fetchUrl)
                         .then(res => res.json())
                         .then(data => {

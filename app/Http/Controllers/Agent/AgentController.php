@@ -289,8 +289,8 @@ class AgentController extends Controller
         $district = $request->input('district_id');
         $upazila = $request->input('upazila_id');
         $union = $request->input('union_id');
-
-        $agents = Agent::with(['user:id,username,image,status', 'division', 'district', 'upazila', 'union'])
+        
+        $agents = Agent::with(['user:id,username,image,status', 'storeManager:id', 'division', 'district', 'upazila', 'union'])
             ->when($search, function ($query) use ($search) {
                 $query->whereHas('user', fn($q) => $q->where('username', 'like', "%{$search}%"));
             })
@@ -301,7 +301,7 @@ class AgentController extends Controller
             ->latest()
             ->paginate(10)
             ->withQueryString();
-
+       
         $data = $agents->getCollection()->map(function ($agent) {
             return [
                 'id' => $agent->id,
@@ -313,6 +313,7 @@ class AgentController extends Controller
                 'upazila' => $agent->upazila->name ?? 'N/A',
                 'union' => $agent->union->name ?? 'N/A',
                 'preferred_hours' => Carbon::parse($agent->start_time)->format('g:i A') . ' to ' . Carbon::parse($agent->end_time)->format('g:i A'),
+                'store_manager' => optional($agent->storeManager?->user)->username,
             ];
         });
 

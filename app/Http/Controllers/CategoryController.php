@@ -62,7 +62,7 @@ class CategoryController extends Controller
     {
         // Validate and save as before…
         try {
-            if ($mode === 'category') {
+            if ($mode == 'category') {
                 $data = $request->validate([
                     'name' => 'required|string|max:255',
                     'icon' => 'nullable|image|max:2048',

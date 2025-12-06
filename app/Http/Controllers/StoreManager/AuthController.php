@@ -51,7 +51,7 @@ class AuthController extends Controller
                 $path = 'store-managers/' . uniqid().'.jpg';
                 $imagePath = ImageProcessor::save($processed, $path);
 
-                if ($imagePath === null) {
+                if ($imagePath == null) {
                     $fallbackPath = 'store-managers/' . uniqid() . '.' . $request->file('image')->getClientOriginalExtension();
                     $request->file('image')->storeAs('public', $fallbackPath);
                     $imagePath = $fallbackPath;

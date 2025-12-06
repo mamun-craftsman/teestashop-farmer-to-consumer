@@ -5,21 +5,18 @@
     <h2 class="text-xl font-bold text-dark-brown mb-4">➕ Sell a Product</h2>
 
     <form @submit.prevent="submitProduct" enctype="multipart/form-data" class="space-y-2 md:space-y-4">
-        <!-- Subcategory -->
         <div class="flex flex-col">
             <label class="mb-1 font-medium text-sm text-dark-brown">🧺 I will sell</label>
             <select x-ref="subcategorySelect" name="subcategory_id" x-model="form.subcategory_id"
                     class="w-full px-2 py-1 md:px-3 md:py-2 rounded border bg-secondary-beige">
                 <option value="">Select</option>
-                <!-- Options will be loaded via Tom Select -->
             </select>
         </div>
 
-        <!-- Price, Unit, Stock -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-2 md:gap-3">
             <div>
                 <label class="block mb-1 font-medium text-sm text-dark-brown">💰 Price</label>
-                <input type="number" step="0.01" x-model="form.price" class="w-full px-2 py-1 md:px-3 md:py-2 rounded border bg-secondary-beige">
+                <input type="text" inputmode="decimal" x-model="form.price" class="w-full px-2 py-1 md:px-3 md:py-2 rounded border bg-secondary-beige">
             </div>
             <div>
                 <label class="block mb-1 font-medium text-sm text-dark-brown">📦 Unit</label>
@@ -30,28 +27,25 @@
             </div>
             <div>
                 <label class="block mb-1 font-medium text-sm text-dark-brown">🔢 Stock</label>
-                <input type="number" x-model="form.stock" class="w-full px-2 py-1 md:px-3 md:py-2 rounded border bg-secondary-beige">
+                <input type="text" inputmode="numeric" x-model="form.stock" class="w-full px-2 py-1 md:px-3 md:py-2 rounded border bg-secondary-beige">
             </div>
         </div>
 
-        <!-- Harvest Date -->
         <div class="flex flex-col">
             <label class="mb-1 font-medium text-sm text-dark-brown">🌾 I can provide at</label>
             <input type="date" x-model="form.harvest_date" class="w-full px-2 py-1 md:px-3 md:py-2 rounded border bg-secondary-beige">
         </div>
 
-        <!-- Media Upload -->
         <div class="flex flex-col">
             <label class="mb-1 font-medium text-sm text-dark-brown">📸 Select 2-3 Photos or videos</label>
             <input type="file" multiple accept="image/*,video/*" @change="handleFiles($event)"
                    class="w-full rounded border bg-secondary-beige file:bg-green-500 file:px-3 file:py-2">
 
-            <!-- Previews -->
             <div class="grid grid-cols-3 gap-3 mt-3">
                 <template x-for="(file, index) in previews" :key="index">
                     <div class="relative group">
                         <template x-if="file.type.includes('image')">
-                            <img :src="file.url" class="w-full h-24 object-cover rounded border">
+                            <img :src="file.url" class="w-full object-cover rounded border" style="aspect-ratio:2 / 3">
                         </template>
                         <template x-if="file.type.includes('video')">
                             <video :src="file.url" class="w-full h-24 object-cover rounded border" controls></video>
@@ -63,7 +57,6 @@
             </div>
         </div>
 
-        <!-- Submit -->
         <div class="pt-4 mb-12">
             <button type="submit"
                     class="w-full px-6 py-3 md:rounded-lg bg-action-button text-white font-semibold text-base hover:bg-[#3B5A40]">
@@ -104,8 +97,8 @@
 
                         el.addEventListener('change', () => this.form.subcategory_id = tom.getValue());
                     });
-					
-					fetch('/api/units/json')
+                    
+                    fetch('/api/units/json')
                     .then(res => res.json())
                     .then(data => {
                         const unitEl = this.$refs.unitSelect;
