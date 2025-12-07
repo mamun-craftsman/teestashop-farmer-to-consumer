@@ -51,6 +51,9 @@ class User extends Authenticatable
     public function smallBusiness() {
         return $this->hasOne(SmallBusiness::class);
     }
+    public function consumer() {
+        return $this->hasOne(Consumer::class);
+    }
 
 
     public function getImageUrlAttribute()

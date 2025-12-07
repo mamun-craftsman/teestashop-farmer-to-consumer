@@ -188,6 +188,7 @@ class ProductController extends Controller
     public function publishProduct($productId)
     {
         $user = Auth::user();
+        //dd($user->storeManager->store_id);
         $product = Product::with('files')
             ->when($user->role != 'admin', function ($query) use ($user) {
                 $query->where('store_manager_id', $user->storeManager->id);
@@ -242,6 +243,7 @@ class ProductController extends Controller
         // Update product
         $product->update([
             'title' => request('title'),
+            'store_id'=> $user->storeManager->store_id,
             'slug' => request('slug'),
             'category_id' => request('category_id'),
             'subcategory_id' => request('subcategory_id'),

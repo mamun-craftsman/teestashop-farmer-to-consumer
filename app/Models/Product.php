@@ -5,7 +5,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Casts\Attribute;
-use App\Models\{Category, Subcategory, Agent, Farmer, StoreManager, Store, ProductFile};
 
 class Product extends Model
 {
@@ -52,7 +51,6 @@ class Product extends Model
         });
     }
 
-
     public function category()
     {
         return $this->belongsTo(Category::class);
@@ -88,35 +86,6 @@ class Product extends Model
         return $this->hasMany(ProductFile::class);
     }
 
-    // Tags as array accessor
-    protected function tags(): Attribute
-    {
-        return Attribute::make(
-            get: fn($value) => json_decode($value ?? '[]', true),
-            set: fn($value) => json_encode($value)
-        );
-    }
-
-    // Formatted origin for display
-    public function getOriginLabelAttribute()
-    {
-        return $this->origin ? ucfirst($this->origin) : 'Unknown';
-    }
-
-    // Badge label
-    public function getBadgeLabelAttribute()
-    {
-        return $this->special_badge ? ucfirst(str_replace('_', ' ', $this->special_badge)) : null;
-    }
-
-    // Price string helper for display
-    public function formattedPrice($type = 'mrp')
-    {
-        $price = $this->{$type . '_price'};
-        $unit = $this->{$type . '_unit'};
-        return $price ? number_format($price) . ' BDT/' . $unit : 'N/A';
-    }
-
     public function thumbnailFile()
     {
         return $this->hasOne(ProductFile::class)->where('is_thumbnail', true);
@@ -137,18 +106,50 @@ class Product extends Model
         return $this->belongsTo(Unit::class, 'mbusiness_unit');
     }
 
-    public function getUnitName($role = 'consumer')
-{
-    if ($role == 'small_business') {
-        return optional($this->sbusinessUnit)->name ?? 'Unit';
-    } elseif ($role == 'medium_business') {
-        return optional($this->mbusinessUnit)->name ?? 'Unit';
+    public function views()
+    {
+        return $this->hasMany(ProductView::class);
     }
-    return optional($this->mrpUnit)->name ?? 'Unit';
-}
 
-    
+    public function orders()
+    {
+        return $this->belongsToMany(Order::class, 'order_product')
+            ->withPivot('quantity', 'price')
+            ->withTimestamps();
+    }
 
+    protected function tags(): Attribute
+    {
+        return Attribute::make(
+            get: fn($value) => json_decode($value ?? '[]', true),
+            set: fn($value) => json_encode($value)
+        );
+    }
 
-    
+    public function getOriginLabelAttribute()
+    {
+        return $this->origin ? ucfirst($this->origin) : 'Unknown';
+    }
+
+    public function getBadgeLabelAttribute()
+    {
+        return $this->special_badge ? ucfirst(str_replace('_', ' ', $this->special_badge)) : null;
+    }
+
+    public function formattedPrice($type = 'mrp')
+    {
+        $price = $this->{$type . '_price'};
+        $unit = $this->{$type . '_unit'};
+        return $price ? number_format($price) . ' BDT/' . $unit : 'N/A';
+    }
+
+    public function getUnitName($role = 'consumer')
+    {
+        if ($role == 'small_business') {
+            return optional($this->sbusinessUnit)->name ?? 'Unit';
+        } elseif ($role == 'medium_business') {
+            return optional($this->mbusinessUnit)->name ?? 'Unit';
+        }
+        return optional($this->mrpUnit)->name ?? 'Unit';
+    }
 }

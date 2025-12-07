@@ -85,7 +85,6 @@ class UserController extends Controller
 
         if ($user->role == 'consumer') {
             $profile = Consumer::firstOrNew(['user_id' => $user->id]);
-            $profile->village = $request->village;
         } elseif ($user->role == 'small_business') {
             $profile = SmallBusiness::firstOrNew(['user_id' => $user->id]);
             $profile->address = $request->address;

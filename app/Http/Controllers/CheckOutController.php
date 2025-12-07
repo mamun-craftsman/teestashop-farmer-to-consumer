@@ -27,7 +27,7 @@ class CheckoutController extends Controller
             $order = Order::create([
                 'user_id' => $user->id,
                 'subtotal' => $request->subtotal,
-                'delivery_charge' => 0, // For now always 0, you explained clearly
+                'delivery_charge' => 0, 
                 'total' => $request->subtotal,
                 'delivery_area' => 'Self-selected',
                 'status' => 'pending',

@@ -273,3 +273,4 @@ Route::controller(OrderController::class)->middleware(['auth', 'role:admin,store
 Route::get('/product/{slug}', [ShopController::class, 'productDetails'])->name('product.details');
 
 require __DIR__.'/auth.php';
+require __DIR__.'/api.php';
